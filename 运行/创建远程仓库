@@ -12,20 +12,16 @@ zparseopts -D -E -A 平台 "${参数[@]}"
 [[ -n "${仓库描述}" ]] && 参数+=(--description "${仓库描述}")
 
 for 键值 数据 in "${(@kv)平台}"; do
+
     case "${键值}" in
         --Gitee)
-            参数+=(--name "${仓库名称}")
-            gitee repo create "${参数[@]}"
+            gitee repo create --name "${仓库名称}" "${参数[@]}"
             ;;
         --Github)
-            参数+=(--public)
-            参数+=("${仓库名称}")
-            gh repo create "${参数[@]}"
+            gh repo create --public "${仓库名称}" "${参数[@]}"
             ;;
         --Gitcode)
-            参数+=(--public)
-            参数+=("${仓库名称}")
-            gc repo create "${参数[@]}"
+            gc repo create --public "${仓库名称}" "${参数[@]}"
             ;;
     esac
 done

@@ -1,14 +1,14 @@
 #!/bin/env zsh
 
 参数=()
-参数+=(--Gitee)
-参数+=(--Github)
-参数+=(--Gitcode)
+参数+=(Gitee -Gitee)
+参数+=(Github -Github)
+参数+=(Gitcode -Gitcode)
 zparseopts -D -E -A 平台 "${参数[@]}"
 
 仓库名称="$1"
 仓库描述="$2"
-echo $平台
+
 for 键值 数据 in "${(@kv)平台}"; do
     case "${键值}" in
         --Gitee)

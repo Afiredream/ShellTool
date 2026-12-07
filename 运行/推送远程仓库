@@ -1,25 +1,25 @@
-#!/usr/bin/env zsh
+#!/bin/env zsh
 
-Gitee=0
-Github=0
-仓库列表=()
+参数=(
+    Gitee -Gitee
+    Github -Github
+    Gitcode -Gitcode
+)
+zparseopts -D -E -A 平台 "${参数[@]}"
 
-for 仓库名称 in "$@"; do
-  case ${仓库名称} in
-    --Gitee) Gitee=1 ;;
-    --Github) Github=1 ;;
-    *) 仓库列表+=("${仓库名称}")
-  esac
-done
+仓库名称="$1"
 
-for 仓库名称 in "${仓库列表[@]}"; do
-    if ((Gitee)); then
-        账号名称="$(gitee api --method GET /user | jq --raw-output .login)"
-        仓库链接="$(gitee repo view "${账号名称}/${仓库名称}" --json | jq --raw-output .ssh_url)"
-        git push "${仓库链接}"
-    fi
-    if ((Github)); then
-        仓库链接="$(gh repo view "${仓库名称}" --json sshUrl --jq .sshUrl)"
-        git push "${仓库链接}"
-    fi
+for 键值 数据 in "${(@kv)平台}"; do
+    case "${键值}" in
+        --Gitee)
+            账号名称="$(gitee api --method GET /user | jq --raw-output .login)"
+            仓库链接="$(gitee repo view "${账号名称}/${仓库名称}" --json | jq --raw-output .ssh_url)"
+            git push "${仓库链接}" ;;
+        --Github)
+            仓库链接="$(gh repo view "${仓库名称}" --json sshUrl --jq .sshUrl)"
+            git push "${仓库链接}" ;;
+        --Gitcode)
+            仓库链接="$(gh repo view "${仓库名称}" --json sshUrl --jq .sshUrl)"
+            git push "${仓库链接}" ;;
+    esac
 done

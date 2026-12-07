@@ -9,19 +9,19 @@ zparseopts -D -E -A 平台 "${参数[@]}"
 仓库名称="$1"
 仓库描述="$2"
 
-for 键值 数据 in "${(@kv)平台}"; do
-    case "${键值}" in
-        --Gitee)
-            [[ -n "${仓库描述}" ]] && 描述=(--description "${仓库描述}")
-            gitee repo create --name "${仓库名称}" "${描述[@]}"
-            ;;
-        --Github)
-            [[ -n "${仓库描述}" ]] && 描述=(--description "${仓库描述}")
-            gh repo create --public "${仓库名称}" "${描述[@]}"
-            ;;
-        --Gitcode)
-            [[ -n "${仓库描述}" ]] && 描述=(--field description="${仓库描述}")
-            gc api /user/repos --method POST --field name="${仓库名称}" --field private=false --field auto_init=false "${描述[@]}"
-            ;;
-    esac
-done
+# for 键值 数据 in "${(@kv)平台}"; do
+#     case "${键值}" in
+#         --Gitee)
+#             [[ -n "${仓库描述}" ]] && 描述=(--description "${仓库描述}")
+#             gitee repo create --name "${仓库名称}" "${描述[@]}"
+#             ;;
+#         --Github)
+#             [[ -n "${仓库描述}" ]] && 描述=(--description "${仓库描述}")
+#             gh repo create --public "${仓库名称}" "${描述[@]}"
+#             ;;
+#         --Gitcode)
+#             [[ -n "${仓库描述}" ]] && 描述=(--field description="${仓库描述}")
+#             gc api /user/repos --method POST --field name="${仓库名称}" --field private=false --field auto_init=false "${描述[@]}"
+#             ;;
+#     esac
+# done

@@ -27,7 +27,6 @@ for 键值 数据 in "${(@kv)平台}"; do
             账号名称="$(jq --raw-output .login <<< "${账号信息}")"
             仓库信息="$(gc repo view "${账号名称}/${仓库名称}"  --json)"
             仓库链接="$(jq --raw-output .ssh_url_to_repo <<< "${仓库信息}")"
-            echo $仓库信息
             git push "${仓库链接}"
             ;;
     esac

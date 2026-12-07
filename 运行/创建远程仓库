@@ -8,7 +8,7 @@ zparseopts -D -E -A 平台 "${参数[@]}"
 
 仓库名称="$1"
 仓库描述="$2"
-
+echo $平台
 for 键值 数据 in "${(@kv)平台}"; do
     case "${键值}" in
         --Gitee)

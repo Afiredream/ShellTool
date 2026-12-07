@@ -10,4 +10,4 @@ cd "$ROOT"
 # 创建远程仓库 ShellTool --Gitee --Github --Gitcode
 # 推送远程仓库 SHellTool --Gitee --Github --Gitcode
 创建远程仓库 ShellTool  --Gitcode
-推送远程仓库 SHellTool  --Gitcode
+推送远程仓库 ShellTool  --Gitcode

@@ -17,7 +17,7 @@ for 键值 数据 in "${(@kv)平台}"; do
             组织名称="$(jq --raw-output '.data[0].name' <<< "${组织信息}")"
             仓库信息="$(cnb repositories get-by-id --repo "${组织名称}/${仓库名称}" --verbose)"
             仓库链接="$(jq --raw-output '.data.web_url'  <<< "${仓库信息}")"
-            git remote add origin "${仓库链接}"
+            git remote add origin --quiet "${仓库链接}"
             git push --quiet "${仓库链接}"
             ;;
         --Gitee)

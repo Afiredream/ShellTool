@@ -1,9 +1,11 @@
 #!/bin/env zsh
 
 参数=()
+参数+=(Cnb -Cnb)
 参数+=(Gitee -Gitee)
 参数+=(Github -Github)
 参数+=(Gitcode -Gitcode)
+参数+=(Codeberg -Codeberg)
 zparseopts -D -E -A 平台 "${参数[@]}"
 
 仓库名称="$1"
@@ -11,6 +13,12 @@ zparseopts -D -E -A 平台 "${参数[@]}"
 
 for 键值 数据 in "${(@kv)平台}"; do
     case "${键值}" in
+        --Cnb)
+            [[ -n "${仓库描述}" ]] && 描述=(--description "${仓库描述}")
+            组织信息="$(cnb organizations list-top-groups --verbose)"
+            组织名称="$(jq --raw-output '.data[0].name' <<< "${组织信息}")"
+            cnb repositories create-repo --visibility public --slug "${组织名称}" --name "${仓库名称}"  ${描述[@]}
+            ;;
         --Gitee)
             [[ -n "${仓库描述}" ]] && 描述=(--description "${仓库描述}")
             gitee repo create --name "${仓库名称}" ${描述[@]}
@@ -22,6 +30,13 @@ for 键值 数据 in "${(@kv)平台}"; do
         --Gitcode)
             [[ -n "${仓库描述}" ]] && 描述=(--field description="${仓库描述}")
             gc api /user/repos --method POST --field name="${仓库名称}" --field private=false --field auto_init=false ${描述[@]}
+            ;;
+        --Codeberg)
+            [[ -n "${仓库描述}" ]] && 描述=(--description "${仓库描述}")
+            请求对象='{"name":"", "description":"", "private":false, "auto_init":false}'
+            请求对象="$(jq --arg name "${仓库名称}" '.name=$name' <<< "${请求对象}")"
+            请求对象="$(jq --arg description "${仓库描述}" '.description=$description' <<< "${请求对象}")"
+            cb api POST /user/repos --data "${请求对象}"
             ;;
     esac
 done

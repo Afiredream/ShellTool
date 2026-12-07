@@ -17,11 +17,11 @@ for 键值 数据 in "${(@kv)平台}"; do
             ;;
         --Github)
             [[ -n "${仓库描述}" ]] && 描述=(--description "${仓库描述}")
-            gh repo create --public "${仓库名称}" "${描述[@]}"
+            gh repo create --public "${仓库名称}" ${描述[@]}
             ;;
         --Gitcode)
             [[ -n "${仓库描述}" ]] && 描述=(--field description="${仓库描述}")
-            gc api /user/repos --method POST --field name="${仓库名称}" --field private=false --field auto_init=false "${描述[@]}"
+            gc api /user/repos --method POST --field name="${仓库名称}" --field private=false --field auto_init=false ${描述[@]}
             ;;
     esac
 done

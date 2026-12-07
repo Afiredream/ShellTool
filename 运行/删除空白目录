@@ -1,0 +1,2 @@
+#!/bin/env dash
+rmdir --parents --ignore-fail-on-non-empty "$@"

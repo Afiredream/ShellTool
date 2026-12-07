@@ -1,2 +1,2 @@
 #!/bin/env dash
-exec git init
+git init

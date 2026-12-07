@@ -1,4 +1,5 @@
 #!/bin/env zsh
+zmodload zsh/zutil
 
 参数=()
 参数+=(Gitee -Gitee)

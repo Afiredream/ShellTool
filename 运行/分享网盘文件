@@ -1,0 +1,24 @@
+#!/usr/bin/env zsh
+export DSH_HOME="$HOME/.dsh"
+CLI=$DSH_HOME/skills/quarkclouddrive/scripts/quark-drive.cjs
+cd /tmp
+
+夸克网盘=0
+文件列表=()
+
+for 文件标识 in "$@"; do
+  case "${文件标识}" in
+    --夸克网盘) 夸克网盘=1 ;;
+    *)
+        文件列表+=("${文件标识}")
+      ;;
+  esac
+done
+
+for 文件标识 in "${文件列表[@]}"; do
+    if ((夸克网盘)); then
+      分享信息="$(node "$CLI" share "${文件标识}" --title "$(uuidgen)" --url-type 1 --expired-type 1)"
+      分享链接="$(jq --raw-output ".data.share_url" <<< "${分享信息}")"
+      echo "${分享链接}"
+    fi
+done

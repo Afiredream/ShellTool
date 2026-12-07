@@ -1,0 +1,11 @@
+#!/bin/env dash
+
+ROOT="$(dirname "$0")"
+EXEC="$ROOT/运行"
+export PATH="$EXEC:$PATH"
+
+cd "$ROOT"
+创建本地仓库
+提交本地分支 "更新：自动提交"
+创建远程仓库 ShellTool --Gitee --Github
+推送远程仓库 SHellTool --Gitee --Github

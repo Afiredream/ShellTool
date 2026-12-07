@@ -1,0 +1,36 @@
+#!/usr/bin/env zsh
+
+Gitee=0
+Github=0
+文件标志=0
+仓库列表=()
+文件列表=()
+
+for 参数 in "$@"; do
+  case ${参数} in
+    --Gitee) Gitee=1 ;;
+    --Github) Github=1 ;;
+    --文件列表) 文件标志=1 ;;
+    *)
+      if (( 文件标志 )); then
+        文件列表+=("${参数}")
+      else
+        仓库列表+=("${参数}")
+      fi
+      ;;
+  esac
+done
+
+for 仓库名称 in "${仓库列表[@]}"; do
+    if ((Gitee)); then
+      账号名称="$(gitee api --method GET /user | jq --raw-output .login)"
+      仓库链接="${账号名称}/${仓库名称}"
+      gitee release delete release --repo "${仓库链接}" --yes
+      gitee release create release --repo "${仓库链接}" --title 发布版本 -notes 发布版本 --asset "${文件列表[@]}"
+    fi
+    if ((Github)); then
+        仓库链接="$(gh repo view WeChat --json nameWithOwner --jq .nameWithOwner)"
+        gh release delete release --repo "${仓库链接}" --yes --cleanup-tag
+        gh release create release --repo "${仓库链接}" --notes 发布版本 --title 发布版本  "${文件列表[@]}"
+    fi
+done

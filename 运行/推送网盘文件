@@ -1,0 +1,42 @@
+#!/usr/bin/env zsh
+export DSH_HOME="$HOME/.dsh"
+CLI=$DSH_HOME/skills/quarkclouddrive/scripts/quark-drive.cjs
+cd /tmp
+
+夸克网盘=0
+文件列表=()
+
+for 文件名称 in "$@"; do
+  case "${文件名称}" in
+    --夸克网盘) 夸克网盘=1 ;;
+    *)
+        文件列表+=("${文件名称}")
+      ;;
+  esac
+done
+
+for 文件路径 in "${文件列表[@]}"; do
+    文件名称="$(basename "${文件路径}")"
+    if ((夸克网盘)); then
+      存在标志=0
+      软件数据="$(node $CLI browse --parent-fid 0 --all)"
+      软件信息="$( jq 'select(.type=="result")' <<< "${软件数据}")"
+      软件列表="$(jq '.data.file_list' <<< "${软件信息}")"
+      软件数量="$(jq 'length' <<< "${软件列表}")"
+      for (( 索引=0; 索引<软件数量; 索引++ )); do
+          软件对象="$(jq ".[${索引}]" <<< "${软件列表}")"
+          软件名称="$(jq --raw-output ".filename" <<< "${软件对象}")"
+          软件标识="$(jq --raw-output ".fid" <<< "${软件对象}")"
+          [[ "${软件名称}" == "${文件名称}" ]] && 存在标志=1
+      done
+      if ((存在标志)); then
+        echo "${软件标识}"
+      else
+        软件数据="$(node "$CLI" upload --parent-fid 0 --file-path "${文件路径}")"
+        软件信息="$( jq 'select(.type=="result")' <<< "${软件数据}")"
+        软件标识="$(jq '.data.fids[0]' <<< "${软件信息}")"
+        echo "${软件标识}"
+      fi
+    fi
+done
+

@@ -1,0 +1,25 @@
+#!/usr/bin/env zsh
+
+Gitee=0
+Github=0
+仓库列表=()
+
+for 仓库名称 in "$@"; do
+  case ${仓库名称} in
+    --Gitee) Gitee=1 ;;
+    --Github) Github=1 ;;
+    *) 仓库列表+=("${仓库名称}")
+  esac
+done
+
+for 仓库名称 in "${仓库列表[@]}"; do
+    if ((Gitee)); then
+        账号名称="$(gitee api --method GET /user | jq --raw-output .login)"
+        仓库链接="$(gitee repo view "${账号名称}/${仓库名称}" --json | jq --raw-output .ssh_url)"
+        git push "${仓库链接}"
+    fi
+    if ((Github)); then
+        仓库链接="$(gh repo view "${仓库名称}" --json sshUrl --jq .sshUrl)"
+        git push "${仓库链接}"
+    fi
+done

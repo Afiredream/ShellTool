@@ -1,0 +1,45 @@
+#!/bin/env zsh
+
+参数=()
+参数+=(Cnb -Cnb)
+参数+=(Gitee -Gitee)
+参数+=(Github -Github)
+参数+=(Gitcode -Gitcode)
+参数+=(Codeberg -Codeberg)
+zparseopts -D -E -A 平台 "${参数[@]}"
+
+仓库名称="$1"
+
+for 键值 数据 in "${(@kv)平台}"; do
+    case "${键值}" in
+        --Cnb)
+            组织信息="$(cnb organizations list-top-groups --verbose)"
+            组织名称="$(jq --raw-output '.data[0].name' <<< "${组织信息}")"
+            echo "${组织名称}"
+            exit
+            ;;
+        --Gitee)
+            账号信息="$(gitee api --method GET /user )"
+            账号名称="$(jq --raw-output .login <<< "${账号信息}")"
+            echo "${账号名称}"
+            exit
+            ;;
+        --Github)
+            账号名称="$(gh api user --jq .login)"
+            echo "${账号名称}"
+            exit
+            ;;
+        --Gitcode)
+            账号信息="$(gc api /user)"
+            账号名称="$(jq --raw-output .login <<< "${账号信息}")"
+            echo "${账号名称}"
+            exit
+            ;;
+        --Codeberg)
+            账户信息="$(cb api GET /user)"
+            账号名称="$(jq --raw-output .login <<< "${账户信息}")"
+            echo "${账号名称}"
+            exit
+            ;;
+    esac
+done

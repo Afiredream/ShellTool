@@ -21,6 +21,7 @@ for 键值 数据 in "${(@kv)平台}"; do
             gh repo create --public "${仓库名称}" "${参数[@]}"
             ;;
         --Gitcode)
+        echo gc repo create --public "${仓库名称}" "${参数[@]}"
             gc repo create --public "${仓库名称}" "${参数[@]}"
             ;;
     esac

@@ -1,0 +1,2 @@
+#!/bin/env dash
+gh repo view "$@" --json sshUrl --jq .sshUrl

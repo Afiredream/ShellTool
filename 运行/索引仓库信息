@@ -1,8 +1,2 @@
-#!/bin/env zsh
-# 用法：索引仓库信息 仓库全名|仓库名
-# 输出：该仓库的原始信息（JSON）
-# 说明：只给仓库名时，调用 索引仓库名称 补齐账号名
-
-仓库="$(索引仓库名称 "$1")"
-
-gh repo view "${仓库}" --json nameWithOwner,url,sshUrl
+#!/bin/env dash
+gh repo view "$@" --json name,nameWithOwner,url,sshUrl

@@ -1,0 +1,4 @@
+#!/bin/env ksh
+仓库名称="$1"
+版本名称="$2"
+gh release delete "${版本名称}" --repo "${仓库名称}" --yes --cleanup-tag

@@ -1,15 +1,6 @@
-#!/bin/env zsh
-# 用法：推送远程仓库 仓库名|仓库全名 [--ssh|--https]
-# 说明：默认 HTTPS，使用 gh 提供的凭据；--ssh 使用 SSH 链接
-
-参数=()
-参数+=(ssh -ssh)
-参数+=(https -https)
-zparseopts -D -E -A 链接 "${参数[@]}"
-
-仓库名称="$1"
-
-(( ${+链接[--ssh]} )) && 仓库链接="$(索引仓库链接 "${仓库名称}" --ssh)" || 仓库链接="$(索引仓库链接 "${仓库名称}" --https)"
-
-echo "正在推送仓库：${仓库链接}"
-git -c credential.helper='!gh auth git-credential' push --quiet "${仓库链接}"
+#!/bin/env ksh
+仓库名称="$*"
+仓库链接="$(索引仓库链接 "${仓库名称}")"
+传输连接="$(索引传输连接 "${仓库名称}")"
+echo "正在推送远程仓库：${仓库链接}"
+git push --quiet "${传输链接}"

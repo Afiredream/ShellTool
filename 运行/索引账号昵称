@@ -1,5 +1,2 @@
-#!/bin/env zsh
-# 用法：索引账号昵称
-# 输出：账号昵称
-
-索引账号信息 | jq --raw-output ".name"
+#!/bin/env dash
+索引账号信息 | jq --raw-output .name

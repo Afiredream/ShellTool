@@ -1,15 +1,2 @@
-#!/bin/env zsh
-# 用法：索引仓库链接 仓库全名|仓库名 [--ssh|--https|--web]
-# 输出：--ssh 输出 SSH 克隆链接，--https 输出 HTTPS 克隆链接，--web 输出网页地址；默认 SSH
-
-参数=()
-参数+=(ssh -ssh)
-参数+=(https -https)
-参数+=(web -web)
-zparseopts -D -E -A 链接 "${参数[@]}"
-
-仓库信息="$(索引仓库信息 "$1")"
-
-(( ${+链接[--web]} )) && echo "${仓库信息}" | jq --raw-output ".url" && exit
-(( ${+链接[--https]} )) && echo "${仓库信息}" | jq --raw-output '.url + ".git"' && exit
-echo "${仓库信息}" | jq --raw-output ".sshUrl"
+#!/bin/env dash
+gh repo view "$*" --json url --jq .url

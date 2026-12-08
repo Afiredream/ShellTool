@@ -1,6 +1,2 @@
-#!/bin/env zsh
-# 用法：索引账号信息
-# 输出：账号原始信息（JSON）
-# 注释：dash/bash 不支持中文变量名，本工具统一使用 zsh
-
+#!/bin/env dash
 gh api user

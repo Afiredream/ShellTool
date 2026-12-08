@@ -1,26 +1,5 @@
-#!/usr/bin/env zsh
-# 用法：发布软件版本 仓库名 [--文件列表] 文件路径
-# 说明：发布或在 GitHub 上更新 release
-
-文件标志=0
-仓库列表=()
-文件列表=()
-
-for 参数 in "$@"; do
-  case ${参数} in
-    --文件列表) 文件标志=1 ;;
-    *)
-      if (( 文件标志 )); then
-        文件路径="${参数}"
-      else
-        仓库列表+=("${参数}")
-      fi
-      ;;
-  esac
-done
-
-for 仓库名称 in "${仓库列表[@]}"; do
-    仓库链接="$(gh repo view "${仓库名称}" --json nameWithOwner --jq .nameWithOwner)"
-    gh release delete release --repo "${仓库链接}" --yes --cleanup-tag
-    gh release create release --repo "${仓库链接}" --notes 发布版本 --title 发布版本 "${文件路径}"
-done
+#!/bin/env zsh
+仓库名称="$1"
+文件列表=("${@:2}")
+删除软件版本 "${仓库名称}" Release
+gh release create Release --repo "${仓库名称}" --notes 发布版本 --title 发布版本 ${文件列表[@]}

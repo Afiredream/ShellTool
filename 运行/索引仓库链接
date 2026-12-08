@@ -1,0 +1,49 @@
+#!/bin/env zsh
+# 用法：索引仓库链接 仓库全名|仓库名 [--ssh|--web] [--CNB|--Gitee|--GitHub|--GitLab|--GitCode|--Codeberg]
+# 输出：该仓库的链接（默认 SSH，CNB 为 HTTPS；--web 输出网页地址）
+# 说明：只给仓库名时，调用 索引仓库名称 补齐账号名
+
+参数=()
+参数+=(ssh -ssh)
+参数+=(web -web)
+参数+=(CNB -CNB)
+参数+=(Gitee -Gitee)
+参数+=(GitHub -GitHub)
+参数+=(GitLab -GitLab)
+参数+=(GitCode -GitCode)
+参数+=(Codeberg -Codeberg)
+zparseopts -D -E -A 平台 "${参数[@]}"
+
+网页=0
+(( ${+平台[--web]} )) && 网页=1
+
+仓库="$1"
+
+for 键值 数据 in "${(@kv)平台}"; do
+    case "${键值}" in
+        --GitHub) 平台选项=--GitHub
+            if (( 网页 )); then 索引规则=.url; else 索引规则=.sshUrl; fi
+            ;;
+        --GitLab) 平台选项=--GitLab
+            if (( 网页 )); then 索引规则=.http_url_to_repo; else 索引规则=.ssh_url_to_repo; fi
+            ;;
+        --GitCode) 平台选项=--GitCode
+            if (( 网页 )); then 索引规则=.http_url_to_repo; else 索引规则=.ssh_url_to_repo; fi
+            ;;
+        --Codeberg) 平台选项=--Codeberg
+            if (( 网页 )); then 索引规则=.clone_url; else 索引规则=.ssh_url; fi
+            ;;
+        --Gitee) 平台选项=--Gitee
+            if (( 网页 )); then 索引规则=.html_url; else 索引规则=.ssh_url; fi
+            ;;
+        --CNB) 平台选项=--CNB
+            if (( 网页 )); then 索引规则=.web_url; 后缀=""; else 索引规则='.web_url + $suffix'; 后缀=".git"; fi
+            ;;
+        *) continue ;;
+    esac
+    全名="$(索引仓库名称 "${仓库}" "${平台选项}")"
+    索引仓库信息 "${全名}" "${平台选项}" | jq --raw-output --arg suffix "${后缀:-}" "${索引规则}"
+    exit
+done
+
+[[ -z "${键值}" ]] && echo "缺少平台选项：--CNB|--Gitee|--GitHub|--GitLab|--GitCode|--Codeberg" >&2 && exit 1

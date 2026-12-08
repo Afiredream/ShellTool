@@ -7,4 +7,4 @@ export PATH="$EXEC:$PATH"
 
 cd "$ROOT"
 创建普通目录 资源
-打包普通目录 资源/$NAME.tar 运行/
+打包普通目录 资源/$NAME.Linux.tar 运行/

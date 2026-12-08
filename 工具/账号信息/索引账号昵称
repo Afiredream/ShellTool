@@ -1,0 +1,10 @@
+#!/bin/env zsh
+# 用法：索引账号昵称 [--Gitee|--GitHub|--GitCode|--Codeberg|--GitLab]
+# 输出：该平台的账号昵称
+# 注：Codeberg 多数账号的 name 为空，取 username
+工具="${0:A:h}"
+账号信息="$("${工具}/索引账号信息" "$@")"
+case "$*" in
+    *--Codeberg*) echo "${账号信息}" | jq --raw-output .username ;;
+    *) echo "${账号信息}" | jq --raw-output .name ;;
+esac

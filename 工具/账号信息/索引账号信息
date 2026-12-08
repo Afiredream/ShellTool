@@ -1,0 +1,25 @@
+#!/bin/env zsh
+# 用法：索引账号信息 [--CNB|--Gitee|--GitHub|--GitCode|--Codeberg|--GitLab]
+# 输出：该平台的账号原始信息（JSON）
+# 注：dash/bash 不支持中文变量名，本工具统一使用 zsh
+
+参数=()
+参数+=(CNB -CNB)
+参数+=(Gitee -Gitee)
+参数+=(GitHub -GitHub)
+参数+=(GitCode -GitCode)
+参数+=(Codeberg -Codeberg)
+参数+=(GitLab -GitLab)
+zparseopts -D -E -A 平台 "${参数[@]}"
+
+for 键值 数据 in "${(@kv)平台}"; do
+    case "${键值}" in
+        --CNB) cnb organizations list-top-groups --verbose | jq --raw-output ".data[0]" ;;
+        --Gitee) gitee api --method GET /user ;;
+        --GitHub) gh api user ;;
+        --GitCode) gc api /user ;;
+        --Codeberg) cb api GET /user ;;
+        --GitLab) glab api user ;;
+    esac
+    exit
+done

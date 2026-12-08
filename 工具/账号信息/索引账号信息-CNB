@@ -1,3 +1,0 @@
-#!/bin/env dash
-Index=0
-cnb organizations list-top-groups --verbose | jq ".data[$Index]"

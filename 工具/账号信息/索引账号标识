@@ -1,0 +1,6 @@
+#!/bin/env zsh
+# 用法：索引账号标识 [--CNB|--Gitee|--GitHub|--GitCode|--Codeberg|--GitLab]
+# 输出：该平台的账号数字标识
+工具="${0:A:h}"
+账号信息="$("${工具}/索引账号信息" "$@")"
+echo "${账号信息}" | jq --raw-output .id

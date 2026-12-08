@@ -1,9 +1,0 @@
-#!/bin/env zsh
-# 用法：索引远程仓库-GitCode 账号名/仓库名
-# 输出：仓库 SSH 链接
-工具="${0:A:h}/../工具"
-export PATH="${工具}/仓库信息:${工具}/账号信息:$PATH"
-
-仓库信息="$(索引仓库信息-GitCode "$1")"
-仓库链接="$(echo "${仓库信息}" | jq --raw-output '.ssh_url_to_repo')"
-echo "${仓库链接}"

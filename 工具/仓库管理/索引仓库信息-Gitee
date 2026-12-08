@@ -1,2 +1,0 @@
-#!/bin/env zsh
-gitee repo view "$1" --json

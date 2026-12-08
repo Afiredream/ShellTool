@@ -1,2 +1,0 @@
-#!/bin/env zsh
-glab api "/projects/${${1}//\//%2F}"

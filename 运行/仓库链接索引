@@ -1,4 +1,6 @@
 #!/bin/env zsh
+# 用法：仓库链接索引 仓库名称|仓库全名 --Cnb|--Gitee|--GitHub|--Gitcode|--Codeberg [--ssh|--web]
+# 说明：只给仓库名时自动补齐为 账号名/仓库名，再调用 仓库管理/索引远程仓库
 
 参数=()
 参数+=(ssh -ssh)
@@ -10,62 +12,26 @@
 参数+=(Codeberg -Codeberg)
 zparseopts -D -E -A 平台 "${参数[@]}"
 
-ssh=0
-web=0
 仓库名称="$1"
+工具="${0:A:h}/../仓库管理"
+附加=()
+(( ${+平台[--web]} )) && 附加+=(--web)
 
 for 键值 数据 in "${(@kv)平台}"; do
     case "${键值}" in
-        --ssh) ((web)) || ssh=1 ;;
-        --web) ((ssh)) || web=1 ;;
-        *) ;;
+        --Cnb) 平台选项=--CNB ;;
+        --Gitee) 平台选项=--Gitee ;;
+        --GitHub) 平台选项=--GitHub ;;
+        --Gitcode) 平台选项=--GitCode ;;
+        --Codeberg) 平台选项=--Codeberg ;;
+        *) continue ;;
     esac
-done
-
-for 键值 数据 in "${(@kv)平台}"; do
-    case "${键值}" in
-        --Cnb)
-            组织名称="$(索引账号名称 --Cnb)"
-            仓库信息="$(cnb repositories get-by-id --repo "${组织名称}/${仓库名称}" --verbose)"
-            ((web)) && 仓库链接="$(echo "${仓库信息}" | jq --raw-output '.data.web_url')"
-            echo "${仓库链接}"
-            exit
-            ;;
-        --Gitee)
-            ((ssh)) && 索引规则='.ssh_url'
-            ((web)) && 索引规则='.html_url'
-            账号名称="$(索引账号名称 --Gitee)"
-            仓库信息="$(gitee repo view "${账号名称}/${仓库名称}" --json)"
-            仓库链接="$(echo "${仓库信息}" | jq --raw-output "${索引规则}")"
-            echo "${仓库链接}"
-            exit
-            ;;
-        --GitHub)
-            ((ssh)) && 索引规则='.sshUrl'
-            ((web)) && 索引规则='.mirrorUrl'
-            仓库链接="$(gh repo view "${仓库名称}" --json sshUrl,mirrorUrl --jq "${索引规则}")"
-            echo "${仓库链接}"
-            exit
-            ;;
-        --Gitcode)
-            ((ssh)) && 索引规则='.ssh_url_to_repo'
-            ((web)) && 索引规则='.http_url_to_repo'
-            账号名称="$(索引账号名称 --Gitcode)"
-            仓库信息="$(gc repo view "${账号名称}/${仓库名称}"  --json)"
-            仓库链接="$(echo "${仓库信息}" | jq --raw-output "${索引规则}")"
-            echo "${仓库链接}"
-            exit
-            ;;
-        --Codeberg)
-            ((ssh)) && 索引规则='.ssh_url'
-            ((web)) && 索引规则='.clone_url'
-            账号名称="$(索引账号名称 --Codeberg)"
-            仓库信息="$(cb api GET "/repos/${账号名称}/${仓库名称}")"
-            仓库链接="$(echo "${仓库信息}" | jq --raw-output "${索引规则}")"
-            echo "${仓库链接}"
-            exit
-            ;;
-        *)
-            ;;
-    esac
+    if [[ "${仓库名称}" == */* ]]; then
+        仓库全名="${仓库名称}"
+    else
+        账号名称="$(账号名称索引 "${键值}")"
+        仓库全名="${账号名称}/${仓库名称}"
+    fi
+    "${工具}/索引远程仓库" "${仓库全名}" "${平台选项}" "${附加[@]}"
+    exit
 done

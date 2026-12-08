@@ -1,2 +1,0 @@
-#!/bin/env dash
-索引账号信息-CNB | jq --raw-output .id

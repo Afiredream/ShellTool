@@ -50,7 +50,7 @@ for 键值 数据 in "${(@kv)平台}"; do
             请求对象='{"name":"", "description":"", "private":false, "auto_init":false}'
             请求对象="$(jq --arg name "${仓库名称}" '.name=$name' <<< "${请求对象}")"
             请求对象="$(jq --arg description "${仓库描述}" '.description=$description' <<< "${请求对象}")"
-            if ! cb repo view --repo "${账号名称}/${仓库名称}"; then
+            if ! cb repo view --repo "${账号名称}/${仓库名称}" >/dev/null; then
                 cb api POST /user/repos --data "${请求对象}"
             fi
             ;;

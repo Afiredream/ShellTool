@@ -1,27 +1,8 @@
 #!/bin/env zsh
-# 用法：远程仓库存在 仓库全名|仓库名 [--CNB|--Gitee|--GitHub|--GitLab|--GitCode|--Codeberg]
+# 用法：远程仓库存在 仓库全名|仓库名
 # 返回：存在退出码 0，不存在退出码 1
 # 说明：只给仓库名时，调用 索引仓库名称 补齐账号名
 
-参数=()
-参数+=(CNB -CNB)
-参数+=(Gitee -Gitee)
-参数+=(GitHub -GitHub)
-参数+=(GitLab -GitLab)
-参数+=(GitCode -GitCode)
-参数+=(Codeberg -Codeberg)
-zparseopts -D -E -A 平台 "${参数[@]}"
+仓库="$(索引仓库名称 "$1")"
 
-仓库名称="$1"
-
-for 键值 数据 in "${(@kv)平台}"; do
-    仓库名称="$(索引仓库名称 "${仓库名称}" "${键值}")"
-    case "${键值}" in
-        --GitHub) gh repo view "${仓库名称}" >/dev/null 2>&1; exit ;;
-        --GitLab) glab api "/projects/${仓库名称}" >/dev/null 2>&1; exit ;;
-        --GitCode) gc repo view "${仓库名称}" >/dev/null 2>&1; exit ;;
-        --Codeberg) cb api GET "/repos/${仓库名称}" >/dev/null 2>&1; exit ;;
-        --Gitee) gitee repo view "${仓库名称}" >/dev/null 2>&1; exit ;;
-        --CNB) cnb repositories get-by-id --repo "${仓库名称}" --verbose >/dev/null 2>&1; exit ;;
-    esac
-done
+gh repo view "${仓库}" >/dev/null 2>&1

@@ -1,27 +1,8 @@
 #!/bin/env zsh
-# 用法：索引仓库信息 仓库全名|仓库名 [--CNB|--Gitee|--GitHub|--GitLab|--GitCode|--Codeberg]
+# 用法：索引仓库信息 仓库全名|仓库名
 # 输出：该仓库的原始信息（JSON）
 # 说明：只给仓库名时，调用 索引仓库名称 补齐账号名
 
-参数=()
-参数+=(CNB -CNB)
-参数+=(Gitee -Gitee)
-参数+=(GitHub -GitHub)
-参数+=(GitLab -GitLab)
-参数+=(GitCode -GitCode)
-参数+=(Codeberg -Codeberg)
-zparseopts -D -E -A 平台 "${参数[@]}"
+仓库="$(索引仓库名称 "$1")"
 
-仓库名称="$1"
-
-for 键值 数据 in "${(@kv)平台}"; do
-    仓库名称="$(索引仓库名称 "${仓库名称}" "${键值}")"
-    case "${键值}" in
-        --GitHub) gh repo view "${仓库名称}" --json nameWithOwner,url,sshUrl,mirrorUrl && exit ;;
-        --GitLab) glab api "/projects/${仓库名称}" && exit ;;
-        --GitCode) gc repo view "${仓库名称}" --json && exit ;;
-        --Codeberg) cb api GET "/repos/${仓库名称}" && exit ;;
-        --Gitee) gitee repo view "${仓库名称}" --json && exit ;;
-        --CNB) cnb repositories get-by-id --repo "${仓库名称}" --verbose | jq .data && exit ;;
-    esac
-done
+gh repo view "${仓库}" --json nameWithOwner,url,sshUrl

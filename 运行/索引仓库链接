@@ -1,60 +1,15 @@
 #!/bin/env zsh
-# 用法：索引仓库链接 仓库全名|仓库名 [--ssh|--https|--web] [--CNB|--Gitee|--GitHub|--GitLab|--GitCode|--Codeberg]
-# 输出：--ssh 输出 SSH 克隆链接，--https 输出 HTTPS 克隆链接，--web 输出网页地址；未指定时默认 SSH
-# 说明：只给仓库名时，调用 索引仓库名称 补齐账号名；CNB 不提供 SSH 链接
+# 用法：索引仓库链接 仓库全名|仓库名 [--ssh|--https|--web]
+# 输出：--ssh 输出 SSH 克隆链接，--https 输出 HTTPS 克隆链接，--web 输出网页地址；默认 SSH
 
 参数=()
 参数+=(ssh -ssh)
 参数+=(https -https)
 参数+=(web -web)
-参数+=(CNB -CNB)
-参数+=(Gitee -Gitee)
-参数+=(GitHub -GitHub)
-参数+=(GitLab -GitLab)
-参数+=(GitCode -GitCode)
-参数+=(Codeberg -Codeberg)
-zparseopts -D -E -A 平台 "${参数[@]}"
+zparseopts -D -E -A 链接 "${参数[@]}"
 
-链接方式=ssh
-(( ${+平台[--web]} )) && 链接方式=web
-(( ${+平台[--https]} )) && 链接方式=https
+仓库信息="$(索引仓库信息 "$1")"
 
-仓库="$1"
-
-for 键值 数据 in "${(@kv)平台}"; do
-    case "${键值}" in
-        --GitHub) 平台选项=--GitHub ;;
-        --GitLab) 平台选项=--GitLab ;;
-        --GitCode) 平台选项=--GitCode ;;
-        --Codeberg) 平台选项=--Codeberg ;;
-        --Gitee) 平台选项=--Gitee ;;
-        --CNB) 平台选项=--CNB ;;
-        *) continue ;;
-    esac
-    全名="$(索引仓库名称 "${仓库}" "${平台选项}")"
-    仓库信息="$(索引仓库信息 "${全名}" "${平台选项}")"
-    case "${键值}:${链接方式}" in
-        --GitHub:ssh) 索引规则=.sshUrl ;;
-        --GitHub:https) 索引规则='.url + ".git"' ;;
-        --GitHub:web) 索引规则=.url ;;
-        --GitLab:ssh) 索引规则=.ssh_url_to_repo ;;
-        --GitLab:https) 索引规则=.http_url_to_repo ;;
-        --GitLab:web) 索引规则=.web_url ;;
-        --GitCode:ssh) 索引规则=.ssh_url_to_repo ;;
-        --GitCode:https) 索引规则=.http_url_to_repo ;;
-        --GitCode:web) 索引规则=.web_url ;;
-        --Codeberg:ssh) 索引规则=.ssh_url ;;
-        --Codeberg:https) 索引规则=.clone_url ;;
-        --Codeberg:web) 索引规则=.html_url ;;
-        --Gitee:ssh) 索引规则=.ssh_url ;;
-        --Gitee:https) 索引规则=.html_url ;;
-        --Gitee:web) 索引规则='.html_url | rtrimstr(".git")' ;;
-        --CNB:ssh) echo "CNB 不提供 SSH 链接" >&2 && exit 1 ;;
-        --CNB:https) 索引规则='.web_url + ".git"' ;;
-        --CNB:web) 索引规则=.web_url ;;
-    esac
-    echo "${仓库信息}" | jq --raw-output "${索引规则}"
-    exit
-done
-
-[[ -z "${键值}" ]] && echo "缺少平台选项：--CNB|--Gitee|--GitHub|--GitLab|--GitCode|--Codeberg" >&2 && exit 1
+(( ${+链接[--web]} )) && echo "${仓库信息}" | jq --raw-output ".url" && exit
+(( ${+链接[--https]} )) && echo "${仓库信息}" | jq --raw-output '.url + ".git"' && exit
+echo "${仓库信息}" | jq --raw-output ".sshUrl"

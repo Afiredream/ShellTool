@@ -1,44 +1,15 @@
 #!/bin/env zsh
+# 用法：推送远程仓库 仓库名|仓库全名 [--ssh|--https]
+# 说明：默认 HTTPS，使用 gh 提供的凭据；--ssh 使用 SSH 链接
 
 参数=()
-参数+=(CNB -CNB)
-参数+=(Gitee -Gitee)
-参数+=(GitHub -GitHub)
-参数+=(GitCode -GitCode)
-参数+=(Codeberg -Codeberg)
-zparseopts -D -E -A 平台 "${参数[@]}"
+参数+=(ssh -ssh)
+参数+=(https -https)
+zparseopts -D -E -A 链接 "${参数[@]}"
 
 仓库名称="$1"
 
-推送仓库() {
-    网页链接="$(索引仓库链接 "${仓库名称}" "${键值}" --web)"
-    echo "正在推送仓库：${网页链接}"
-    git push --quiet "${仓库链接}"
-}
+(( ${+链接[--ssh]} )) && 仓库链接="$(索引仓库链接 "${仓库名称}" --ssh)" || 仓库链接="$(索引仓库链接 "${仓库名称}" --https)"
 
-for 键值 数据 in "${(@kv)平台}"; do
-    case "${键值}" in
-        --CNB)
-            仓库链接="$(索引仓库链接 "${仓库名称}" --CNB --web)"
-            配置仓库链接 origin "${仓库链接}"
-            推送仓库
-            ;;
-        --Gitee)
-            仓库链接="$(索引仓库链接 "${仓库名称}" --Gitee --ssh)"
-            推送仓库
-            ;;
-        --GitHub)
-            仓库链接="$(索引仓库链接 "${仓库名称}" --GitHub --ssh)"
-            推送仓库
-            ;;
-        --GitCode)
-            仓库链接="$(索引仓库链接 "${仓库名称}" --GitCode --ssh)"
-            推送仓库
-            ;;
-        --Codeberg)
-            仓库链接="$(索引仓库链接 "${仓库名称}" --Codeberg --ssh)"
-            推送仓库
-            ;;
-    
-    esac
-done
+echo "正在推送仓库：${仓库链接}"
+git -c credential.helper='!gh auth git-credential' push --quiet "${仓库链接}"

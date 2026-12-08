@@ -1,62 +1,16 @@
 #!/bin/env zsh
-
-参数=()
-参数+=(CNB -CNB)
-参数+=(Gitee -Gitee)
-参数+=(GitHub -GitHub)
-参数+=(GitCode -GitCode)
-参数+=(Codeberg -Codeberg)
-zparseopts -D -E -A 平台 "${参数[@]}"
+# 用法：创建远程仓库 仓库名|仓库全名 [描述]
+# 说明：先调用 远程仓库存在，已存在则跳过，不存在才创建
 
 仓库名称="$1"
 仓库描述="$2"
 
-for 键值 数据 in "${(@kv)平台}"; do
-    仓库全称="$(索引仓库名称 "${仓库名称}" "${键值}")"
-    网页链接="$(索引仓库链接 "${仓库全称}" "${键值}" --web)"
-    case "${键值}" in
-        --CNB)
-            组织名称="$(索引账号名称 --CNB)"
-            [[ -n "${仓库描述}" ]] && 描述=(--description "${仓库描述}")
-            echo 正在检查仓库是否存在："${网页链接}"
-            if ! 远程仓库存在 "${仓库全称}" --CNB; then
-                echo 正在创建仓库："${仓库全称}"
-                cnb repositories create-repo --visibility public --slug "${组织名称}" --name "${仓库全称}"  ${描述[@]}
-            fi
-            ;;
-        --Gitee)
-            [[ -n "${仓库描述}" ]] && 描述=(--description "${仓库描述}")
-            echo 正在检查仓库是否存在："${网页链接}"
-            if ! 远程仓库存在 "${仓库全称}" --Gitee; then
-                echo 正在创建仓库："${仓库全称}"
-                gitee repo create --name "${仓库全称}" ${描述[@]}
-            fi
-            ;;
-        --GitHub)
-            [[ -n "${仓库描述}" ]] && 描述=(--description "${仓库描述}")
-            echo 正在检查仓库是否存在："${网页链接}"
-            if ! 远程仓库存在 "${仓库全称}" --GitHub; then
-                echo 正在创建仓库："${仓库全称}"
-                gh repo create --public "${仓库全称}" ${描述[@]}
-            fi
-            ;;
-        --GitCode)
-            [[ -n "${仓库描述}" ]] && 描述=(--field description="${仓库描述}")
-            echo 正在检查仓库是否存在："${网页链接}"
-            if ! 远程仓库存在 "${仓库全称}" --GitCode; then
-                echo 正在创建仓库："${仓库全称}"
-                gc api /user/repos --method POST --field name="${仓库全称}" --field private=false --field auto_init=false ${描述[@]}
-            fi
-            ;;
-        --Codeberg)
-            请求对象='{"name":"", "description":"", "private":false, "auto_init":false}'
-            请求对象="$(echo "${请求对象}" | jq --arg name "${仓库全称}" '.name=$name')"
-            [[ -n "${仓库描述}" ]] && 请求对象="$(echo "${请求对象}" | jq --arg description "${仓库描述}" '.description=$description')"
-            echo 正在检查仓库是否存在："${网页链接}"
-            if ! 远程仓库存在 "${仓库全称}" --Codeberg; then
-                echo 正在创建仓库："${仓库全称}"
-                cb api POST /user/repos --data "${请求对象}"
-            fi
-            ;;
-    esac
-done
+仓库全称="$(索引仓库名称 "${仓库名称}")"
+网页链接="$(索引仓库链接 "${仓库全称}" --web)"
+[[ -n "${仓库描述}" ]] && 描述=(--description "${仓库描述}")
+
+echo 正在检查仓库是否存在："${网页链接}"
+if ! 远程仓库存在 "${仓库全称}"; then
+    echo 正在创建仓库："${仓库全称}"
+    gh repo create --public "${仓库全称}" ${描述[@]}
+fi

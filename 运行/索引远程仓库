@@ -1,0 +1,49 @@
+#!/bin/env zsh
+# 用法：索引远程仓库 仓库全名 [--web] [--CNB|--Gitee|--GitHub|--GitCode|--Codeberg|--GitLab]
+# 输出：该仓库的推送链接（SSH，CNB 为 HTTPS）；加 --web 时输出网页地址
+
+参数=()
+参数+=(web -web)
+参数+=(CNB -CNB)
+参数+=(Gitee -Gitee)
+参数+=(GitHub -GitHub)
+参数+=(GitCode -GitCode)
+参数+=(Codeberg -Codeberg)
+参数+=(GitLab -GitLab)
+zparseopts -D -E -A 平台 "${参数[@]}"
+
+网页=0
+(( ${+平台[--web]} )) && 网页=1
+
+仓库全名="$1"
+
+for 键值 数据 in "${(@kv)平台}"; do
+    case "${键值}" in
+        --CNB)
+            仓库信息="$(索引仓库信息 "${仓库全名}" --CNB)"
+            if (( 网页 )); then 仓库链接="$(echo "${仓库信息}" | jq --raw-output '.web_url')"; else 仓库链接="$(echo "${仓库信息}" | jq --raw-output '.web_url + ".git"')"; fi
+            ;;
+        --Gitee)
+            仓库信息="$(索引仓库信息 "${仓库全名}" --Gitee)"
+            if (( 网页 )); then 仓库链接="$(echo "${仓库信息}" | jq --raw-output '.html_url')"; else 仓库链接="$(echo "${仓库信息}" | jq --raw-output '.ssh_url')"; fi
+            ;;
+        --GitHub)
+            仓库信息="$(索引仓库信息 "${仓库全名}" --GitHub)"
+            if (( 网页 )); then 仓库链接="$(echo "${仓库信息}" | jq --raw-output '.url')"; else 仓库链接="$(echo "${仓库信息}" | jq --raw-output '.sshUrl')"; fi
+            ;;
+        --GitCode)
+            仓库信息="$(索引仓库信息 "${仓库全名}" --GitCode)"
+            if (( 网页 )); then 仓库链接="$(echo "${仓库信息}" | jq --raw-output '.http_url_to_repo')"; else 仓库链接="$(echo "${仓库信息}" | jq --raw-output '.ssh_url_to_repo')"; fi
+            ;;
+        --Codeberg)
+            仓库信息="$(索引仓库信息 "${仓库全名}" --Codeberg)"
+            if (( 网页 )); then 仓库链接="$(echo "${仓库信息}" | jq --raw-output '.clone_url')"; else 仓库链接="$(echo "${仓库信息}" | jq --raw-output '.ssh_url')"; fi
+            ;;
+        --GitLab)
+            仓库信息="$(索引仓库信息 "${仓库全名}" --GitLab)"
+            if (( 网页 )); then 仓库链接="$(echo "${仓库信息}" | jq --raw-output '.http_url_to_repo')"; else 仓库链接="$(echo "${仓库信息}" | jq --raw-output '.ssh_url_to_repo')"; fi
+            ;;
+    esac
+    echo "${仓库链接}"
+    exit
+done

@@ -11,16 +11,14 @@
 参数+=(Codeberg -Codeberg)
 zparseopts -D -E -A 平台 "${参数[@]}"
 
-工具="${0:A:h}/../工具/账号信息"
-
 for 键值 数据 in "${(@kv)平台}"; do
     case "${键值}" in
-        --Cnb) "${工具}/索引账号名称" --CNB ;;
-        --Gitee) "${工具}/索引账号名称" --Gitee ;;
-        --GitHub) "${工具}/索引账号名称" --GitHub ;;
-        --Gitcode) "${工具}/索引账号名称" --GitCode ;;
-        --Codeberg) "${工具}/索引账号名称" --Codeberg ;;
-        --GitLab) "${工具}/索引账号名称" --GitLab ;;
+        --Cnb) 索引账号名称 --CNB ;;
+        --Gitee) 索引账号名称 --Gitee ;;
+        --GitHub) 索引账号名称 --GitHub ;;
+        --Gitcode) 索引账号名称 --GitCode ;;
+        --Codeberg) 索引账号名称 --Codeberg ;;
+        --GitLab) 索引账号名称 --GitLab ;;
     esac
     exit
 done

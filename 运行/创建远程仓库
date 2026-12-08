@@ -17,7 +17,7 @@ for 键值 数据 in "${(@kv)平台}"; do
             [[ -n "${仓库描述}" ]] && 描述=(--description "${仓库描述}")
             组织信息="$(cnb organizations list-top-groups --verbose)"
             组织名称="$(jq --raw-output '.data[0].name' <<< "${组织信息}")"
-            if ! cnb repositories get-by-id --repo "${组织名称}/${仓库名称}"; then
+            if ! cnb repositories get-by-id --repo "${组织名称}/${仓库名称}" >/dev/null ; then
                 cnb repositories create-repo --visibility public --slug "${组织名称}" --name "${仓库名称}"  ${描述[@]}
             fi
             ;;

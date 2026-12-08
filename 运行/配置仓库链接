@@ -1,0 +1,10 @@
+#!/bin/env ksh
+
+仓库名称="$1"
+仓库链接="$2"
+
+if git remote | grep --quiet "^${仓库名称}$"; then
+  git remote set-url "${仓库名称}" "${仓库链接}"
+else
+  git remote add "${仓库名称}" "${仓库链接}"
+fi

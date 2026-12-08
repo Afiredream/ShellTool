@@ -13,16 +13,14 @@ zparseopts -D -E -A 平台 "${参数[@]}"
 for 键值 数据 in "${(@kv)平台}"; do
     case "${键值}" in
         --Cnb)
-            组织信息="$(cnb organizations list-top-groups --verbose)"
-            组织名称="$(jq --raw-output '.data[0].name' <<< "${组织信息}")"
+            组织名称="$(索引账号名称 --Cnb)"
             仓库信息="$(cnb repositories get-by-id --repo "${组织名称}/${仓库名称}" --verbose)"
             仓库链接="$(jq --raw-output '.data.web_url'  <<< "${仓库信息}")"
-            git remote add origin --quiet "${仓库链接}"
+            配置仓库链接 origin "${仓库链接}"
             git push --quiet "${仓库链接}"
             ;;
         --Gitee)
-            账号信息="$(gitee api --method GET /user )"
-            账号名称="$(jq --raw-output .login <<< "${账号信息}")"
+            账号名称="$(索引账号名称 --Gitee)"
             仓库信息="$(gitee repo view "${账号名称}/${仓库名称}" --json)"
             仓库链接="$(jq --raw-output .ssh_url <<< "${仓库信息}")"
             git push --quiet "${仓库链接}"
@@ -32,15 +30,13 @@ for 键值 数据 in "${(@kv)平台}"; do
             git push --quiet "${仓库链接}"
             ;;
         --Gitcode)
-            账号信息="$(gc api /user)"
-            账号名称="$(jq --raw-output .login <<< "${账号信息}")"
+            账号名称="$(索引账号名称 --Gitcode)"
             仓库信息="$(gc repo view "${账号名称}/${仓库名称}"  --json)"
             仓库链接="$(jq --raw-output .ssh_url_to_repo <<< "${仓库信息}")"
             git push --quiet "${仓库链接}"
             ;;
         --Codeberg)
-            账户信息="$(cb api GET /user)"
-            账号名称="$(jq --raw-output .login <<< "${账户信息}")"
+            账号名称="$(索引账号名称 --Codeberg)"
             仓库信息="$(cb api GET "/repos/${账号名称}/${仓库名称}")"
             仓库链接="$(jq --raw-output .ssh_url <<< "${仓库信息}")"
             echo ${仓库链接}

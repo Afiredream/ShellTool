@@ -19,7 +19,7 @@ for 键值 数据 in "${(@kv)平台}"; do
             exit
             ;;
         --Gitee)
-            账号信息="$(gitee api --method GET /user )"
+            账号信息="$(gitee api --method GET /user)"
             账号名称="$(jq --raw-output .login <<< "${账号信息}")"
             echo "${账号名称}"
             exit

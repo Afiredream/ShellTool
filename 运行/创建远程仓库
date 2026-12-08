@@ -22,8 +22,8 @@ for 键值 数据 in "${(@kv)平台}"; do
             fi
             ;;
         --Gitee)
-            账号信息="$(gitee api --method GET /user )"
-            账号名称="$(jq --raw-output .login <<< "${账号信息}")"
+            echo sss
+            账号名称="$(索引账号名称 --Gitee)"
             [[ -n "${仓库描述}" ]] && 描述=(--description "${仓库描述}")
             if ! gitee repo view "${账号名称}/${仓库名称}"; then
                 gitee repo create --name "${仓库名称}" ${描述[@]}

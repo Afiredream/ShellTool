@@ -39,7 +39,7 @@ for 键值 数据 in "${(@kv)平台}"; do
             账号信息="$(gc api /user)"
             账号名称="$(jq --raw-output .login <<< "${账号信息}")"
             [[ -n "${仓库描述}" ]] && 描述=(--field description="${仓库描述}")
-            if ! gc repo view "${账号名称}/${仓库名称}"; then
+            if ! gc repo view "${账号名称}/${仓库名称}" >/dev/null; then
                 gc api /user/repos --method POST --field name="${仓库名称}" --field private=false --field auto_init=false ${描述[@]}
             fi
             ;;

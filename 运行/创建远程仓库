@@ -16,28 +16,28 @@ for 键值 数据 in "${(@kv)平台}"; do
         --Cnb)
             组织名称="$(账号名称索引 --Cnb)"
             [[ -n "${仓库描述}" ]] && 描述=(--description "${仓库描述}")
-            if ! cnb repositories get-by-id --repo "${组织名称}/${仓库名称}" >/dev/null ; then
+            if ! 远程仓库存在 "${组织名称}/${仓库名称}" --CNB; then
                 cnb repositories create-repo --visibility public --slug "${组织名称}" --name "${仓库名称}"  ${描述[@]}
             fi
             ;;
         --Gitee)
             账号名称="$(账号名称索引 --Gitee)"
             [[ -n "${仓库描述}" ]] && 描述=(--description "${仓库描述}")
-            if ! gitee repo view "${账号名称}/${仓库名称}" >/dev/null; then
+            if ! 远程仓库存在 "${账号名称}/${仓库名称}" --Gitee; then
                 gitee repo create --name "${仓库名称}" ${描述[@]}
             fi
             ;;
         --GitHub)
             账号名称="$(账号名称索引 --GitHub)"
             [[ -n "${仓库描述}" ]] && 描述=(--description "${仓库描述}")
-            if ! gh repo view "${账号名称}/${仓库名称}" >/dev/null; then
+            if ! 远程仓库存在 "${账号名称}/${仓库名称}" --GitHub; then
                 gh repo create --public "${仓库名称}" ${描述[@]}
             fi
             ;;
         --Gitcode)
             账号名称="$(账号名称索引 --Gitcode)"
             [[ -n "${仓库描述}" ]] && 描述=(--field description="${仓库描述}")
-            if ! gc repo view "${账号名称}/${仓库名称}" >/dev/null; then
+            if ! 远程仓库存在 "${账号名称}/${仓库名称}" --GitCode; then
                 gc api /user/repos --method POST --field name="${仓库名称}" --field private=false --field auto_init=false ${描述[@]}
             fi
             ;;
@@ -47,7 +47,7 @@ for 键值 数据 in "${(@kv)平台}"; do
             请求对象='{"name":"", "description":"", "private":false, "auto_init":false}'
             请求对象="$(echo "${请求对象}" | jq --arg name "${仓库名称}" '.name=$name')"
             请求对象="$(echo "${请求对象}" | jq --arg description "${仓库描述}" '.description=$description')"
-            if ! cb repo view --repo "${账号名称}/${仓库名称}" >/dev/null; then
+            if ! 远程仓库存在 "${账号名称}/${仓库名称}" --Codeberg; then
                 cb api POST /user/repos --data "${请求对象}"
             fi
             ;;

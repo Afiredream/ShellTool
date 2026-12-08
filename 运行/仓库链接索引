@@ -18,10 +18,10 @@ zparseopts -D -E -A 平台 "${参数[@]}"
 
 for 键值 数据 in "${(@kv)平台}"; do
     case "${键值}" in
-        --Cnb) 平台选项=--CNB ;;
+        --CNB) 平台选项=--CNB ;;
         --Gitee) 平台选项=--Gitee ;;
         --GitHub) 平台选项=--GitHub ;;
-        --Gitcode) 平台选项=--GitCode ;;
+        --GitCode) 平台选项=--GitCode ;;
         --Codeberg) 平台选项=--Codeberg ;;
         *) continue ;;
     esac

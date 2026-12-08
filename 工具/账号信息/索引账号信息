@@ -1,7 +1,7 @@
 #!/bin/env zsh
 # 用法：索引账号信息 [--CNB|--Gitee|--GitHub|--GitLab|--GitCode|--Codeberg]
 # 输出：该平台的账号原始信息（JSON）
-# 注：dash/bash 不支持中文变量名，本工具统一使用 zsh
+# 注释：dash/bash 不支持中文变量名，本工具统一使用 zsh
 
 参数=()
 参数+=(CNB -CNB)
@@ -23,5 +23,3 @@ for 键值 数据 in "${(@kv)平台}"; do
     esac
     exit
 done
-
-[[ -z "${键值}" ]] && echo "缺少平台选项：--CNB|--Gitee|--GitHub|--GitLab|--GitCode|--Codeberg" >&2 && exit 1

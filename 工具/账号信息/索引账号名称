@@ -1,8 +1,10 @@
 #!/bin/env zsh
 # 用法：索引账号名称 [--CNB|--Gitee|--GitHub|--GitLab|--GitCode|--Codeberg]
 # 输出：该平台的账号登录名（CNB 为组织名，GitLab 为 username）
-# 说明：复用 索引账号信息
-export PATH="${0:A:h}:$PATH"
+# 注释：dash/bash 不支持中文变量名，本工具统一使用 zsh；复用 索引账号信息
+
+工具="${0:A:h}"
+export PATH="${工具}:$PATH"
 
 参数=()
 参数+=(CNB -CNB)
@@ -24,5 +26,3 @@ for 键值 数据 in "${(@kv)平台}"; do
     esac
     exit
 done
-
-[[ -z "${键值}" ]] && echo "缺少平台选项：--CNB|--Gitee|--GitHub|--GitLab|--GitCode|--Codeberg" >&2 && exit 1

@@ -14,9 +14,8 @@ zparseopts -D -E -A 平台 "${参数[@]}"
 for 键值 数据 in "${(@kv)平台}"; do
     case "${键值}" in
         --Cnb)
+            组织名称="$(索引账号名称 --Cnb)"
             [[ -n "${仓库描述}" ]] && 描述=(--description "${仓库描述}")
-            组织信息="$(cnb organizations list-top-groups --verbose)"
-            组织名称="$(jq --raw-output '.data[0].name' <<< "${组织信息}")"
             if ! cnb repositories get-by-id --repo "${组织名称}/${仓库名称}" >/dev/null ; then
                 cnb repositories create-repo --visibility public --slug "${组织名称}" --name "${仓库名称}"  ${描述[@]}
             fi
@@ -36,16 +35,14 @@ for 键值 数据 in "${(@kv)平台}"; do
             fi
             ;;
         --Gitcode)
-            账号信息="$(gc api /user)"
-            账号名称="$(jq --raw-output .login <<< "${账号信息}")"
+            账号名称="$(索引账号名称 --Gitcode)"
             [[ -n "${仓库描述}" ]] && 描述=(--field description="${仓库描述}")
             if ! gc repo view "${账号名称}/${仓库名称}" >/dev/null; then
                 gc api /user/repos --method POST --field name="${仓库名称}" --field private=false --field auto_init=false ${描述[@]}
             fi
             ;;
         --Codeberg)
-            账户信息="$(cb api GET /user)"
-            账号名称="$(jq --raw-output .login <<< "${账户信息}")"
+            账号名称="$(索引账号名称 --Codeberg)"
             [[ -n "${仓库描述}" ]] && 描述=(--description "${仓库描述}")
             请求对象='{"name":"", "description":"", "private":false, "auto_init":false}'
             请求对象="$(jq --arg name "${仓库名称}" '.name=$name' <<< "${请求对象}")"

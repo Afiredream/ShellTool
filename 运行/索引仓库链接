@@ -1,0 +1,71 @@
+#!/bin/env zsh
+
+参数=()
+参数+=(ssh -ssh)
+参数+=(web -web)
+参数+=(Cnb -Cnb)
+参数+=(Gitee -Gitee)
+参数+=(Github -Github)
+参数+=(Gitcode -Gitcode)
+参数+=(Codeberg -Codeberg)
+zparseopts -D -E -A 平台 "${参数[@]}"
+
+ssh=0
+web=0
+仓库名称="$1"
+
+for 键值 数据 in "${(@kv)平台}"; do
+    case "${键值}" in
+        --ssh) ((web)) || ssh=1 ;;
+        --web) ((ssh)) || web=1 ;;
+        *) ;;
+    esac
+done
+
+for 键值 数据 in "${(@kv)平台}"; do
+    case "${键值}" in
+        --Cnb)
+            组织名称="$(索引账号名称 --Cnb)"
+            仓库信息="$(cnb repositories get-by-id --repo "${组织名称}/${仓库名称}" --verbose)"
+            ((web)) && 仓库链接="$(jq --raw-output '.data.web_url'  <<< "${仓库信息}")"
+            echo "${仓库链接}"
+            exit
+            ;;
+        --Gitee)
+            ((ssh)) && 索引规则='.ssh_url'
+            ((web)) && 索引规则='.html_url'
+            账号名称="$(索引账号名称 --Gitee)"
+            仓库信息="$(gitee repo view "${账号名称}/${仓库名称}" --json)"
+            仓库链接="$(jq --raw-output "${索引规则}" <<< "${仓库信息}")"
+            echo "${仓库链接}"
+            exit
+            ;;
+        --Github)
+            ((ssh)) && 索引规则='.sshUrl'
+            ((web)) && 索引规则='.url'
+            仓库链接="$(gh repo view "${仓库名称}" --json sshUrl,.url --jq "${索引规则}")"
+            echo "${仓库链接}"
+            exit
+            ;;
+        --Gitcode)
+            ((ssh)) && 索引规则='.ssh_url_to_repo'
+            ((web)) && 索引规则='.http_url_to_repo'
+            账号名称="$(索引账号名称 --Gitcode)"
+            仓库信息="$(gc repo view "${账号名称}/${仓库名称}"  --json)"
+            仓库链接="$(jq --raw-output "${索引规则}" <<< "${仓库信息}")"
+            echo "${仓库链接}"
+            exit
+            ;;
+        --Codeberg)
+            ((ssh)) && 索引规则='.ssh_url'
+            ((web)) && 索引规则='.clone_url'
+            账号名称="$(索引账号名称 --Codeberg)"
+            仓库信息="$(cb api GET "/repos/${账号名称}/${仓库名称}")"
+            仓库链接="$(jq --raw-output "${索引规则}" <<< "${仓库信息}")"
+            echo "${仓库链接}"
+            exit
+            ;;
+        *)
+            ;;
+    esac
+done

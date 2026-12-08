@@ -17,6 +17,7 @@ for 键值 数据 in "${(@kv)平台}"; do
         --CNB)
             组织名称="$(索引账号名称 --CNB)"
             [[ -n "${仓库描述}" ]] && 描述=(--description "${仓库描述}")
+            echo 正在检查仓库是否存在："${仓库全称}"
             if ! 远程仓库存在 "${仓库全称}" --CNB; then
                 echo 正在创建仓库："${仓库全称}"
                 cnb repositories create-repo --visibility public --slug "${组织名称}" --name "${仓库全称}"  ${描述[@]}
@@ -24,6 +25,7 @@ for 键值 数据 in "${(@kv)平台}"; do
             ;;
         --Gitee)
             [[ -n "${仓库描述}" ]] && 描述=(--description "${仓库描述}")
+            echo 正在检查仓库是否存在："${仓库全称}"
             if ! 远程仓库存在 "${仓库全称}" --Gitee; then
                 echo 正在创建仓库："${仓库全称}"
                 gitee repo create --name "${仓库全称}" ${描述[@]}
@@ -31,6 +33,7 @@ for 键值 数据 in "${(@kv)平台}"; do
             ;;
         --GitHub)
             [[ -n "${仓库描述}" ]] && 描述=(--description "${仓库描述}")
+            echo 正在检查仓库是否存在："${仓库全称}"
             if ! 远程仓库存在 "${仓库全称}" --GitHub; then
                 echo 正在创建仓库："${仓库全称}"
                 gh repo create --public "${仓库全称}" ${描述[@]}
@@ -38,6 +41,7 @@ for 键值 数据 in "${(@kv)平台}"; do
             ;;
         --GitCode)
             [[ -n "${仓库描述}" ]] && 描述=(--field description="${仓库描述}")
+            echo 正在检查仓库是否存在："${仓库全称}"
             if ! 远程仓库存在 "${仓库全称}" --GitCode; then
                 echo 正在创建仓库："${仓库全称}"
                 gc api /user/repos --method POST --field name="${仓库全称}" --field private=false --field auto_init=false ${描述[@]}
@@ -47,6 +51,7 @@ for 键值 数据 in "${(@kv)平台}"; do
             请求对象='{"name":"", "description":"", "private":false, "auto_init":false}'
             请求对象="$(echo "${请求对象}" | jq --arg name "${仓库全称}" '.name=$name')"
             [[ -n "${仓库描述}" ]] && 请求对象="$(echo "${请求对象}" | jq --arg description "${仓库描述}" '.description=$description')"
+            echo 正在检查仓库是否存在："${仓库全称}"
             if ! 远程仓库存在 "${仓库全称}" --Codeberg; then
                 echo 正在创建仓库："${仓库全称}"
                 cb api POST /user/repos --data "${请求对象}"

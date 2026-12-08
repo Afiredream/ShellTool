@@ -9,7 +9,7 @@
 参数+=(Codeberg -Codeberg)
 zparseopts -D -E -A 平台 "${参数[@]}"
 
-类型="${0:A:h:h}/工具/账号信息"
+类型="${0:A:h}/../工具/账号信息"
 export PATH="${类型}:$PATH"
 
 for 键值 数据 in "${(@kv)平台}"; do

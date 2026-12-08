@@ -27,7 +27,7 @@ for 键值 数据 in "${(@kv)平台}"; do
         --Cnb)
             组织名称="$(索引账号名称 --Cnb)"
             仓库信息="$(cnb repositories get-by-id --repo "${组织名称}/${仓库名称}" --verbose)"
-            ((web)) && 仓库链接="$(jq --raw-output '.data.web_url'  <<< "${仓库信息}")"
+            ((web)) && 仓库链接="$(echo "${仓库信息}" | jq --raw-output '.data.web_url')"
             echo "${仓库链接}"
             exit
             ;;
@@ -36,7 +36,7 @@ for 键值 数据 in "${(@kv)平台}"; do
             ((web)) && 索引规则='.html_url'
             账号名称="$(索引账号名称 --Gitee)"
             仓库信息="$(gitee repo view "${账号名称}/${仓库名称}" --json)"
-            仓库链接="$(jq --raw-output "${索引规则}" <<< "${仓库信息}")"
+            仓库链接="$(echo "${仓库信息}" | jq --raw-output "${索引规则}")"
             echo "${仓库链接}"
             exit
             ;;
@@ -52,7 +52,7 @@ for 键值 数据 in "${(@kv)平台}"; do
             ((web)) && 索引规则='.http_url_to_repo'
             账号名称="$(索引账号名称 --Gitcode)"
             仓库信息="$(gc repo view "${账号名称}/${仓库名称}"  --json)"
-            仓库链接="$(jq --raw-output "${索引规则}" <<< "${仓库信息}")"
+            仓库链接="$(echo "${仓库信息}" | jq --raw-output "${索引规则}")"
             echo "${仓库链接}"
             exit
             ;;
@@ -61,7 +61,7 @@ for 键值 数据 in "${(@kv)平台}"; do
             ((web)) && 索引规则='.clone_url'
             账号名称="$(索引账号名称 --Codeberg)"
             仓库信息="$(cb api GET "/repos/${账号名称}/${仓库名称}")"
-            仓库链接="$(jq --raw-output "${索引规则}" <<< "${仓库信息}")"
+            仓库链接="$(echo "${仓库信息}" | jq --raw-output "${索引规则}")"
             echo "${仓库链接}"
             exit
             ;;

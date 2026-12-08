@@ -1,0 +1,2 @@
+#!/bin/env zsh
+gh repo view "$1" --json nameWithOwner,url,sshUrl,mirrorUrl

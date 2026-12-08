@@ -38,7 +38,7 @@ for 仓库名称 in "${仓库列表[@]}"; do
         gh release create release --repo "${仓库链接}" --notes 发布版本 --title 发布版本  "${文件路径}"
     fi
     if ((Cnb)); then
-      账号名称="$(索引账号名称 --Cnb)"
+      账号名称="$(账号名称索引 --Cnb)"
       仓库链接="${账号名称}/${仓库名称}"
       cnb releases post-release --repo "${仓库链接}" --tag-name "release" --name "发布版本" --target-commitish "主线" --verbose
       发布信息="$(cnb releases list-releases --repo "${仓库链接}" --verbose)"

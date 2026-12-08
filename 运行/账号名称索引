@@ -1,0 +1,42 @@
+#!/bin/env zsh
+
+参数=()
+参数+=(Cnb -Cnb)
+参数+=(Gitee -Gitee)
+参数+=(GitLab -GitLab)
+参数+=(GitHub -GitHub)
+参数+=(Gitcode -Gitcode)
+参数+=(Codeberg -Codeberg)
+zparseopts -D -E -A 平台 "${参数[@]}"
+
+类型="${0:A:h:h}/工具/账号信息"
+export PATH="${类型}:$PATH"
+
+for 键值 数据 in "${(@kv)平台}"; do
+    case "${键值}" in
+        --Cnb)
+            "${类型}/索引账号名称-CNB"
+            exit
+            ;;
+        --Gitee)
+            "${类型}/索引账号名称-Gitee"
+            exit
+            ;;
+        --GitHub)
+            "${类型}/索引账号名称-GitHub"
+            exit
+            ;;
+        --Gitcode)
+            "${类型}/索引账号名称-GitCode"
+            exit
+            ;;
+        --Codeberg)
+            "${类型}/索引账号名称-Codeberg"
+            exit
+            ;;
+        --GitLab)
+            "${类型}/索引账号名称-GitLab"
+            exit
+            ;;
+    esac
+done

@@ -1,0 +1,2 @@
+#!/bin/env zsh
+cnb repositories get-by-id --repo "$1" --verbose >/dev/null 2>&1

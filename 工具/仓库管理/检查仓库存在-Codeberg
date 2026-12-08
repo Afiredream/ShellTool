@@ -1,0 +1,2 @@
+#!/bin/env zsh
+cb api GET "/repos/$1" >/dev/null 2>&1

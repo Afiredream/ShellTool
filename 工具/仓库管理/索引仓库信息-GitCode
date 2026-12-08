@@ -1,0 +1,2 @@
+#!/bin/env zsh
+gc repo view "$1" --json

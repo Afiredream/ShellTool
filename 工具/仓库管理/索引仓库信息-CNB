@@ -1,0 +1,2 @@
+#!/bin/env zsh
+cnb repositories get-by-id --repo "$1" --verbose | jq --raw-output .data

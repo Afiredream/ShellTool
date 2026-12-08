@@ -1,0 +1,20 @@
+#!/bin/env zsh
+# 用法：创建远程仓库-CNB 仓库名 [描述]
+# 说明：仓库建在 CNB 顶层组织下，已存在则跳过
+工具="${0:A:h:h}/工具"
+export PATH="${工具}/仓库信息:${工具}/账号信息:$PATH"
+
+仓库名称="$1"
+仓库描述="$2"
+组织名称="$(索引账号名称-CNB)"
+
+if 检查仓库存在-CNB "${组织名称}/${仓库名称}"; then
+    echo "仓库已存在：${组织名称}/${仓库名称}"
+    exit
+fi
+
+if [[ -n "${仓库描述}" ]]; then
+    cnb repositories create-repo --visibility public --slug "${组织名称}" --name "${仓库名称}" --description "${仓库描述}"
+else
+    cnb repositories create-repo --visibility public --slug "${组织名称}" --name "${仓库名称}"
+fi

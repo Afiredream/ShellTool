@@ -1,22 +1,26 @@
 #!/bin/env zsh
-# 用法：索引账号昵称 [--Gitee|--GitHub|--GitCode|--Codeberg|--GitLab]
+# 用法：索引账号昵称 [--Gitee|--GitHub|--GitLab|--GitCode|--Codeberg]
 # 输出：该平台的账号昵称（Codeberg 的 name 为空，取 username）
+# 说明：复用 索引账号信息
+export PATH="${0:A:h}:$PATH"
 
 参数=()
 参数+=(Gitee -Gitee)
 参数+=(GitHub -GitHub)
+参数+=(GitLab -GitLab)
 参数+=(GitCode -GitCode)
 参数+=(Codeberg -Codeberg)
-参数+=(GitLab -GitLab)
 zparseopts -D -E -A 平台 "${参数[@]}"
 
 for 键值 数据 in "${(@kv)平台}"; do
     case "${键值}" in
-        --GitHub) gh api user --jq .name ;;
-        --GitCode) gc api /user | jq --raw-output ".name" ;;
-        --GitLab) glab api user | jq --raw-output ".name" ;;
-        --Codeberg) cb api GET /user | jq --raw-output ".username" ;;
-        --Gitee) gitee api --method GET /user | jq --raw-output ".name" ;;
+        --GitHub) 索引账号信息 "${键值}" | jq --raw-output ".name" ;;
+        --GitLab) 索引账号信息 "${键值}" | jq --raw-output ".name" ;;
+        --GitCode) 索引账号信息 "${键值}" | jq --raw-output ".name" ;;
+        --Codeberg) 索引账号信息 "${键值}" | jq --raw-output ".username" ;;
+        --Gitee) 索引账号信息 "${键值}" | jq --raw-output ".name" ;;
     esac
     exit
 done
+
+[[ -z "${键值}" ]] && echo "缺少平台选项：--CNB|--Gitee|--GitHub|--GitLab|--GitCode|--Codeberg" >&2 && exit 1

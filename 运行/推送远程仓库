@@ -3,7 +3,7 @@
 参数=()
 参数+=(Cnb -Cnb)
 参数+=(Gitee -Gitee)
-参数+=(Github -Github)
+参数+=(GitHub -GitHub)
 参数+=(Gitcode -Gitcode)
 参数+=(Codeberg -Codeberg)
 zparseopts -D -E -A 平台 "${参数[@]}"
@@ -26,8 +26,8 @@ for 键值 数据 in "${(@kv)平台}"; do
             仓库链接="$(索引仓库链接 "${仓库名称}" --Gitee --ssh)"
             推送仓库
             ;;
-        --Github)
-            仓库链接="$(索引仓库链接 "${仓库名称}" --Github --ssh)"
+        --GitHub)
+            仓库链接="$(索引仓库链接 "${仓库名称}" --GitHub --ssh)"
             推送仓库
             ;;
         --Gitcode)

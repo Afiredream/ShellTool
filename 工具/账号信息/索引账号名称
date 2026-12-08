@@ -13,12 +13,12 @@ zparseopts -D -E -A 平台 "${参数[@]}"
 
 for 键值 数据 in "${(@kv)平台}"; do
     case "${键值}" in
-        --CNB) cnb organizations list-top-groups --verbose | jq --raw-output ".data[0].name" ;;
-        --Gitee) gitee api --method GET /user | jq --raw-output ".login" ;;
         --GitHub) gh api user --jq .login ;;
         --GitCode) gc api /user | jq --raw-output ".login" ;;
         --Codeberg) cb api GET /user | jq --raw-output ".login" ;;
         --GitLab) glab api user | jq --raw-output ".username" ;;
+        --Gitee) gitee api --method GET /user | jq --raw-output ".login" ;;
+        --CNB) cnb organizations list-top-groups --verbose | jq --raw-output ".data[0].name" ;;
     esac
     exit
 done

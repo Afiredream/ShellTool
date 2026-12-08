@@ -1,10 +1,7 @@
 #!/bin/env zsh
 # 用法：索引账号标识 [--CNB|--Gitee|--GitHub|--GitLab|--GitCode|--Codeberg]
 # 输出：该平台的账号数字标识
-# 注释：dash/bash 不支持中文变量名，本工具统一使用 zsh；复用 索引账号信息
-
-工具="${0:A:h}"
-export PATH="${工具}:$PATH"
+# 注释：dash/bash 不支持中文变量名，本工具统一使用 zsh
 
 参数=()
 参数+=(CNB -CNB)
@@ -17,12 +14,12 @@ zparseopts -D -E -A 平台 "${参数[@]}"
 
 for 键值 数据 in "${(@kv)平台}"; do
     case "${键值}" in
-        --GitHub) 索引账号信息 "${键值}" | jq --raw-output ".id" ;;
-        --GitLab) 索引账号信息 "${键值}" | jq --raw-output ".id" ;;
-        --GitCode) 索引账号信息 "${键值}" | jq --raw-output ".id" ;;
-        --Codeberg) 索引账号信息 "${键值}" | jq --raw-output ".id" ;;
-        --Gitee) 索引账号信息 "${键值}" | jq --raw-output ".id" ;;
-        --CNB) 索引账号信息 "${键值}" | jq --raw-output ".id" ;;
+        --GitHub) gh api user --jq .id ;;
+        --GitLab) glab api user | jq --raw-output ".id" ;;
+        --GitCode) gc api /user | jq --raw-output ".id" ;;
+        --Codeberg) cb api GET /user | jq --raw-output ".id" ;;
+        --Gitee) gitee api --method GET /user | jq --raw-output ".id" ;;
+        --CNB) cnb organizations list-top-groups --verbose | jq --raw-output ".data[0].id" ;;
     esac
     exit
 done

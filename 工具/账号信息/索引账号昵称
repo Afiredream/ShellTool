@@ -1,10 +1,7 @@
 #!/bin/env zsh
 # 用法：索引账号昵称 [--Gitee|--GitHub|--GitLab|--GitCode|--Codeberg]
 # 输出：该平台的账号昵称（Codeberg 的 name 为空，取 username）
-# 注释：dash/bash 不支持中文变量名，本工具统一使用 zsh；复用 索引账号信息
-
-工具="${0:A:h}"
-export PATH="${工具}:$PATH"
+# 注释：dash/bash 不支持中文变量名，本工具统一使用 zsh
 
 参数=()
 参数+=(Gitee -Gitee)
@@ -16,11 +13,11 @@ zparseopts -D -E -A 平台 "${参数[@]}"
 
 for 键值 数据 in "${(@kv)平台}"; do
     case "${键值}" in
-        --GitHub) 索引账号信息 "${键值}" | jq --raw-output ".name" ;;
-        --GitLab) 索引账号信息 "${键值}" | jq --raw-output ".name" ;;
-        --GitCode) 索引账号信息 "${键值}" | jq --raw-output ".name" ;;
-        --Codeberg) 索引账号信息 "${键值}" | jq --raw-output ".username" ;;
-        --Gitee) 索引账号信息 "${键值}" | jq --raw-output ".name" ;;
+        --GitHub) gh api user --jq .name ;;
+        --GitLab) glab api user | jq --raw-output ".name" ;;
+        --GitCode) gc api /user | jq --raw-output ".name" ;;
+        --Codeberg) cb api GET /user | jq --raw-output ".username" ;;
+        --Gitee) gitee api --method GET /user | jq --raw-output ".name" ;;
     esac
     exit
 done

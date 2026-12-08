@@ -1,0 +1,2 @@
+#!/bin/env dash
+索引账号信息-Github | jq --raw-output .id

@@ -1,2 +1,0 @@
-#!/bin/env dash
-Codeberg-索引账号信息 | jq --raw-output .name

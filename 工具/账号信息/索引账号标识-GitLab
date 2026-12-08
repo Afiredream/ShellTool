@@ -1,0 +1,2 @@
+#!/bin/env dash
+索引账号信息-GitLab | jq --raw-output .id

@@ -1,9 +1,10 @@
 #!/bin/env zsh
-# 用法：仓库链接索引 仓库名|仓库全名 --Cnb|--Gitee|--GitHub|--Gitcode|--Codeberg [--ssh|--web]
+# 用法：仓库链接索引 仓库名|仓库全名 --Cnb|--Gitee|--GitHub|--Gitcode|--Codeberg [--ssh|--https|--web]
 # 说明：调用 索引仓库链接，只给仓库名时由其内部补齐账号名
 
 参数=()
 参数+=(ssh -ssh)
+参数+=(https -https)
 参数+=(web -web)
 参数+=(Cnb -Cnb)
 参数+=(Gitee -Gitee)
@@ -14,6 +15,8 @@ zparseopts -D -E -A 平台 "${参数[@]}"
 
 仓库="$1"
 附加=()
+(( ${+平台[--ssh]} )) && 附加+=(--ssh)
+(( ${+平台[--https]} )) && 附加+=(--https)
 (( ${+平台[--web]} )) && 附加+=(--web)
 
 for 键值 数据 in "${(@kv)平台}"; do

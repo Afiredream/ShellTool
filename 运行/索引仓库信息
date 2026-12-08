@@ -18,7 +18,7 @@ for 键值 数据 in "${(@kv)平台}"; do
     仓库="$("${0:A:h}/索引仓库名称" "${仓库}" "${键值}")"
     case "${键值}" in
         --GitHub) gh repo view "${仓库}" --json nameWithOwner,url,sshUrl,mirrorUrl ;;
-        --GitLab) glab api "/projects/${${仓库}//\//%2F}" ;;
+        --GitLab) glab api "/projects/$(printf "%s" "${仓库}" | sed "s|/|%2F|g")" ;;
         --GitCode) gc repo view "${仓库}" --json ;;
         --Codeberg) cb api GET "/repos/${仓库}" ;;
         --Gitee) gitee repo view "${仓库}" --json ;;

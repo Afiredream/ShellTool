@@ -1,4 +1,6 @@
 #!/bin/env zsh
+# 用法：创建远程仓库 仓库名|仓库全名 [描述] [--Cnb|--Gitee|--GitHub|--Gitcode|--Codeberg]
+# 说明：先调用 检查仓库存在，已存在则跳过，不存在才创建
 
 参数=()
 参数+=(Cnb -Cnb)
@@ -8,48 +10,63 @@
 参数+=(Codeberg -Codeberg)
 zparseopts -D -E -A 平台 "${参数[@]}"
 
-仓库名称="$1"
+工具="${0:A:h}"
+export PATH="${工具}:$PATH"
+
+仓库="$1"
 仓库描述="$2"
 
 for 键值 数据 in "${(@kv)平台}"; do
     case "${键值}" in
+        --Cnb) 平台选项=--CNB ;;
+        --Gitee) 平台选项=--Gitee ;;
+        --GitHub) 平台选项=--GitHub ;;
+        --Gitcode) 平台选项=--GitCode ;;
+        --Codeberg) 平台选项=--Codeberg ;;
+        *) continue ;;
+    esac
+    仓库全名="$(索引仓库名称 "${仓库}" "${平台选项}")"
+    if 检查仓库存在 "${仓库全名}" "${平台选项}"; then
+        echo "仓库已存在：${仓库全名}"
+        exit
+    fi
+    账号名称="${仓库全名%%/*}"
+    仓库名称="${仓库全名##*/}"
+    case "${键值}" in
         --Cnb)
-            组织名称="$(账号名称索引 --Cnb)"
-            [[ -n "${仓库描述}" ]] && 描述=(--description "${仓库描述}")
-            if ! cnb repositories get-by-id --repo "${组织名称}/${仓库名称}" >/dev/null ; then
-                cnb repositories create-repo --visibility public --slug "${组织名称}" --name "${仓库名称}"  ${描述[@]}
+            if [[ -n "${仓库描述}" ]]; then
+                cnb repositories create-repo --visibility public --slug "${账号名称}" --name "${仓库名称}" --description "${仓库描述}"
+            else
+                cnb repositories create-repo --visibility public --slug "${账号名称}" --name "${仓库名称}"
             fi
             ;;
         --Gitee)
-            账号名称="$(账号名称索引 --Gitee)"
-            [[ -n "${仓库描述}" ]] && 描述=(--description "${仓库描述}")
-            if ! gitee repo view "${账号名称}/${仓库名称}" >/dev/null; then
-                gitee repo create --name "${仓库名称}" ${描述[@]}
+            if [[ -n "${仓库描述}" ]]; then
+                gitee repo create --name "${仓库名称}" --description "${仓库描述}"
+            else
+                gitee repo create --name "${仓库名称}"
             fi
             ;;
         --GitHub)
-            账号名称="$(账号名称索引 --GitHub)"
-            [[ -n "${仓库描述}" ]] && 描述=(--description "${仓库描述}")
-            if ! gh repo view "${账号名称}/${仓库名称}" >/dev/null; then
-                gh repo create --public "${仓库名称}" ${描述[@]}
+            if [[ -n "${仓库描述}" ]]; then
+                gh repo create --public "${仓库全名}" --description "${仓库描述}"
+            else
+                gh repo create --public "${仓库全名}"
             fi
             ;;
         --Gitcode)
-            账号名称="$(账号名称索引 --Gitcode)"
-            [[ -n "${仓库描述}" ]] && 描述=(--field description="${仓库描述}")
-            if ! gc repo view "${账号名称}/${仓库名称}" >/dev/null; then
-                gc api /user/repos --method POST --field name="${仓库名称}" --field private=false --field auto_init=false ${描述[@]}
+            if [[ -n "${仓库描述}" ]]; then
+                gc api /user/repos --method POST --field name="${仓库名称}" --field private=false --field auto_init=false --field description="${仓库描述}"
+            else
+                gc api /user/repos --method POST --field name="${仓库名称}" --field private=false --field auto_init=false
             fi
             ;;
         --Codeberg)
-            账号名称="$(账号名称索引 --Codeberg)"
-            [[ -n "${仓库描述}" ]] && 描述=(--description "${仓库描述}")
             请求对象='{"name":"", "description":"", "private":false, "auto_init":false}'
             请求对象="$(echo "${请求对象}" | jq --arg name "${仓库名称}" '.name=$name')"
             请求对象="$(echo "${请求对象}" | jq --arg description "${仓库描述}" '.description=$description')"
-            if ! cb repo view --repo "${账号名称}/${仓库名称}" >/dev/null; then
-                cb api POST /user/repos --data "${请求对象}"
-            fi
+            cb api POST /user/repos --data "${请求对象}"
             ;;
     esac
+    exit
 done

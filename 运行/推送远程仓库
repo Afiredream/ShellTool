@@ -10,28 +10,33 @@ zparseopts -D -E -A 平台 "${参数[@]}"
 
 仓库名称="$1"
 
+推送仓库() {
+    echo "正在推送仓库 ${仓库链接}"
+    git push --quiet "${仓库链接}"
+}
+
 for 键值 数据 in "${(@kv)平台}"; do
     case "${键值}" in
         --Cnb)
-            仓库链接="$(索引仓库链接 --Cnb --web)"
+            仓库链接="$(索引仓库链接 "${仓库名称}" --Cnb --web)"
             配置仓库链接 origin "${仓库链接}"
-            git push --quiet "${仓库链接}"
+            推送仓库
             ;;
         --Gitee)
-            仓库链接="$(索引仓库链接 --Gitee --ssh)"
-            git push --quiet "${仓库链接}"
+            仓库链接="$(索引仓库链接 "${仓库名称}" --Gitee --ssh)"
+            推送仓库
             ;;
         --Github)
-            仓库链接="$(索引仓库链接 --Github --ssh)"
-            git push --quiet "${仓库链接}"
+            仓库链接="$(索引仓库链接 "${仓库名称}" --Github --ssh)"
+            推送仓库
             ;;
         --Gitcode)
-            仓库链接="$(索引仓库链接 --Gitcode --ssh)"
-            git push --quiet "${仓库链接}"
+            仓库链接="$(索引仓库链接 "${仓库名称}" --Gitcode --ssh)"
+            推送仓库
             ;;
         --Codeberg)
-            仓库链接="$(索引仓库链接 --Codeberg --ssh)"
-            git push --quiet "${仓库链接}"
+            仓库链接="$(索引仓库链接 "${仓库名称}" --Codeberg --ssh)"
+            推送仓库
             ;;
     esac
 done

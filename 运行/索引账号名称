@@ -3,6 +3,7 @@
 参数=()
 参数+=(Cnb -Cnb)
 参数+=(Gitee -Gitee)
+参数+=(GitLab -GitLab)
 参数+=(Github -Github)
 参数+=(Gitcode -Gitcode)
 参数+=(Codeberg -Codeberg)
@@ -37,6 +38,12 @@ for 键值 数据 in "${(@kv)平台}"; do
             ;;
         --Codeberg)
             账户信息="$(cb api GET /user)"
+            账号名称="$(jq --raw-output .login <<< "${账户信息}")"
+            echo "${账号名称}"
+            exit
+            ;;
+        --GitLab)
+            账户信息="$(glab api user)"
             账号名称="$(jq --raw-output .login <<< "${账户信息}")"
             echo "${账号名称}"
             exit

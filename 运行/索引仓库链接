@@ -42,8 +42,8 @@ for 键值 数据 in "${(@kv)平台}"; do
             ;;
         --Github)
             ((ssh)) && 索引规则='.sshUrl'
-            ((web)) && 索引规则='.url'
-            仓库链接="$(gh repo view "${仓库名称}" --json sshUrl,.url --jq "${索引规则}")"
+            ((web)) && 索引规则='.mirrorUrl'
+            仓库链接="$(gh repo view "${仓库名称}" --json sshUrl,mirrorUrl --jq "${索引规则}")"
             echo "${仓库链接}"
             exit
             ;;

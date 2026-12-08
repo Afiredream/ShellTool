@@ -1,0 +1,24 @@
+#!/bin/env zsh
+# 用法：索引账号标识 [--CNB|--Gitee|--GitHub|--GitLab|--GitCode|--Codeberg]
+# 输出：该平台的账号数字标识
+# 注释：dash/bash 不支持中文变量名，本工具统一使用 zsh
+
+参数=()
+参数+=(CNB -CNB)
+参数+=(Gitee -Gitee)
+参数+=(GitHub -GitHub)
+参数+=(GitLab -GitLab)
+参数+=(GitCode -GitCode)
+参数+=(Codeberg -Codeberg)
+zparseopts -D -E -A 平台 "${参数[@]}"
+
+for 键值 数据 in "${(@kv)平台}"; do
+    case "${键值}" in
+        --GitHub) 索引账号信息 --GitHub | jq --raw-output ".id" && exit ;;
+        --GitLab) 索引账号信息 --GitLab | jq --raw-output ".id" && exit ;;
+        --GitCode) 索引账号信息 --GitCode | jq --raw-output ".id" && exit ;;
+        --Codeberg) 索引账号信息 --Codeberg | jq --raw-output ".id" && exit ;;
+        --Gitee) 索引账号信息 --Gitee | jq --raw-output ".id" && exit ;;
+        --CNB) 索引账号信息 --CNB | jq --raw-output ".id" && exit ;;
+    esac
+done

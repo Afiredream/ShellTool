@@ -12,8 +12,8 @@
 参数+=(GitLab -GitLab)
 zparseopts -D -E -A 平台 "${参数[@]}"
 
-工具="${0:A:h}/../工具"
-export PATH="${工具}/仓库信息:${工具}/账号信息:$PATH"
+工具="${0:A:h}/../运行"
+export PATH="${工具}:$PATH"
 
 网页=0
 (( ${+平台[--web]} )) && 网页=1

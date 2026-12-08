@@ -1,0 +1,29 @@
+#!/bin/env zsh
+# 用法：检查仓库存在 仓库全名|仓库名 [--CNB|--Gitee|--GitHub|--GitLab|--GitCode|--Codeberg]
+# 返回：存在退出码 0，不存在退出码 1
+# 说明：只给仓库名时，复用 索引仓库名称 补齐账号名
+
+参数=()
+参数+=(CNB -CNB)
+参数+=(Gitee -Gitee)
+参数+=(GitHub -GitHub)
+参数+=(GitLab -GitLab)
+参数+=(GitCode -GitCode)
+参数+=(Codeberg -Codeberg)
+zparseopts -D -E -A 平台 "${参数[@]}"
+
+仓库="$1"
+
+for 键值 数据 in "${(@kv)平台}"; do
+    仓库="$("${0:A:h}/索引仓库名称" "${仓库}" "${键值}")"
+    case "${键值}" in
+        --GitHub) gh repo view "${仓库}" >/dev/null 2>&1 ;;
+        --GitLab) glab api "/projects/${${仓库}//\//%2F}" >/dev/null 2>&1 ;;
+        --GitCode) gc repo view "${仓库}" >/dev/null 2>&1 ;;
+        --Codeberg) cb api GET "/repos/${仓库}" >/dev/null 2>&1 ;;
+        --Gitee) gitee repo view "${仓库}" >/dev/null 2>&1 ;;
+        --CNB) cnb repositories get-by-id --repo "${仓库}" --verbose >/dev/null 2>&1 ;;
+    esac
+    exit
+done
+exit 1

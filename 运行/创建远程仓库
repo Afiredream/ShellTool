@@ -31,7 +31,7 @@ for 键值 数据 in "${(@kv)平台}"; do
         --Github)
             账号名称="$(索引账号名称 --Github)"
             [[ -n "${仓库描述}" ]] && 描述=(--description "${仓库描述}")
-            if ! gh repo view "${账号名称}/${仓库名称}"; then
+            if ! gh repo view "${账号名称}/${仓库名称}" >dev/null; then
                 gh repo create --public "${仓库名称}" ${描述[@]}
             fi
             ;;

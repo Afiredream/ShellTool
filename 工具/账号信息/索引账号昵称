@@ -1,10 +1,22 @@
 #!/bin/env zsh
 # 用法：索引账号昵称 [--Gitee|--GitHub|--GitCode|--Codeberg|--GitLab]
-# 输出：该平台的账号昵称
-# 注：Codeberg 多数账号的 name 为空，取 username
-工具="${0:A:h}"
-账号信息="$("${工具}/索引账号信息" "$@")"
-case "$*" in
-    *--Codeberg*) echo "${账号信息}" | jq --raw-output .username ;;
-    *) echo "${账号信息}" | jq --raw-output .name ;;
-esac
+# 输出：该平台的账号昵称（Codeberg 的 name 为空，取 username）
+
+参数=()
+参数+=(Gitee -Gitee)
+参数+=(GitHub -GitHub)
+参数+=(GitCode -GitCode)
+参数+=(Codeberg -Codeberg)
+参数+=(GitLab -GitLab)
+zparseopts -D -E -A 平台 "${参数[@]}"
+
+for 键值 数据 in "${(@kv)平台}"; do
+    case "${键值}" in
+        --Gitee) gitee api --method GET /user | jq --raw-output ".name" ;;
+        --GitHub) gh api user --jq .name ;;
+        --GitCode) gc api /user | jq --raw-output ".name" ;;
+        --Codeberg) cb api GET /user | jq --raw-output ".username" ;;
+        --GitLab) glab api user | jq --raw-output ".name" ;;
+    esac
+    exit
+done

@@ -1,10 +1,24 @@
 #!/bin/env zsh
 # 用法：索引账号名称 [--CNB|--Gitee|--GitHub|--GitCode|--Codeberg|--GitLab]
 # 输出：该平台的账号登录名（CNB 为组织名）
-工具="${0:A:h}"
-账号信息="$("${工具}/索引账号信息" "$@")"
-case "$*" in
-    *--GitLab*) echo "${账号信息}" | jq --raw-output .username ;;
-    *--CNB*) echo "${账号信息}" | jq --raw-output .name ;;
-    *) echo "${账号信息}" | jq --raw-output .login ;;
-esac
+
+参数=()
+参数+=(CNB -CNB)
+参数+=(Gitee -Gitee)
+参数+=(GitHub -GitHub)
+参数+=(GitCode -GitCode)
+参数+=(Codeberg -Codeberg)
+参数+=(GitLab -GitLab)
+zparseopts -D -E -A 平台 "${参数[@]}"
+
+for 键值 数据 in "${(@kv)平台}"; do
+    case "${键值}" in
+        --CNB) cnb organizations list-top-groups --verbose | jq --raw-output ".data[0].name" ;;
+        --Gitee) gitee api --method GET /user | jq --raw-output ".login" ;;
+        --GitHub) gh api user --jq .login ;;
+        --GitCode) gc api /user | jq --raw-output ".login" ;;
+        --Codeberg) cb api GET /user | jq --raw-output ".login" ;;
+        --GitLab) glab api user | jq --raw-output ".username" ;;
+    esac
+    exit
+done
